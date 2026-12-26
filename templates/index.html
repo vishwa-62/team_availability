@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TeamPulse workforce availability dashboard">
+  <title>TeamPulse | Availability Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="TeamPulse home">
+        <span class="brand-mark">TP</span>
+        <span>TeamPulse</span>
+      </a>
+      <nav class="sidebar-nav" aria-label="Primary navigation">
+        <button class="nav-item active" data-section="overview"><span>⌂</span>Overview</button>
+        <button class="nav-item" data-section="members"><span>♙</span>Team Members</button>
+        <button class="nav-item" data-section="availability"><span>◉</span>Availability</button>
+        <button class="nav-item" data-section="settings"><span>⚙</span>Settings</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <span class="avatar small">VW</span>
+          <div><strong>VirtualWorks</strong><small>Intern workspace</small></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="mainContent">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <div class="page-heading">
+          <span class="eyebrow">WORKFORCE</span>
+          <h1 id="pageTitle">Team Overview</h1>
+        </div>
+        <div class="top-actions">
+          <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="Search name or role" aria-label="Search team members">
+          </label>
+          <button class="icon-button" id="themeToggle" aria-label="Toggle dark mode">☾</button>
+        </div>
+      </header>
+
+      <section id="overviewSection" class="content-section active">
+        <div class="stats-grid" id="statsGrid">
+          <article class="stat-card"><span class="stat-icon navy">♙</span><div><small>Total members</small><strong id="totalStat">—</strong></div></article>
+          <article class="stat-card"><span class="stat-icon green">✓</span><div><small>Available</small><strong id="availableStat">—</strong></div></article>
+          <article class="stat-card"><span class="stat-icon grey">−</span><div><small>Unavailable</small><strong id="unavailableStat">—</strong></div></article>
+          <article class="stat-card"><span class="stat-icon amber">%</span><div><small>Availability</small><strong id="percentageStat">—</strong></div></article>
+        </div>
+
+        <section class="panel overview-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">LIVE STATUS</span><h2>Team availability</h2></div>
+            <button class="secondary-button" id="refreshButton">↻ Refresh</button>
+          </div>
+          <div class="overview-layout">
+            <div class="chart-wrap">
+              <div class="donut" id="availabilityChart" role="img" aria-label="Availability chart">
+                <div class="donut-center"><strong id="chartPercentage">—</strong><span>available</span></div>
+              </div>
+              <div class="chart-legend">
+                <span><i class="legend available"></i>Available <strong id="chartAvailable">—</strong></span>
+                <span><i class="legend unavailable"></i>Unavailable <strong id="chartUnavailable">—</strong></span>
+              </div>
+            </div>
+            <div class="role-filter">
+              <label for="roleFilter">Filter by role</label>
+              <select id="roleFilter"><option value="all">All roles</option></select>
+            </div>
+          </div>
+        </section>
+
+        <section class="team-section">
+          <div class="panel-heading team-heading">
+            <div><span class="eyebrow">DIRECTORY</span><h2>Team members</h2></div>
+            <div class="team-controls">
+              <div class="segmented" id="statusFilter" role="group" aria-label="Filter by availability">
+                <button class="active" data-filter="all">All Members</button>
+                <button data-filter="available">Available</button>
+                <button data-filter="unavailable">Unavailable</button>
+              </div>
+              <select id="sortSelect" aria-label="Sort team members">
+                <option value="default">Sort: Directory</option>
+                <option value="name">Alphabetically</option>
+                <option value="availability">By availability</option>
+              </select>
+            </div>
+          </div>
+          <div id="loadingState" class="members-grid" aria-label="Loading team members">
+            <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+          </div>
+          <div id="membersGrid" class="members-grid" hidden></div>
+          <div id="errorState" class="empty-state" hidden>
+            <span class="empty-icon">!</span>
+            <h3>We couldn't reach the team</h3>
+            <p>Check your connection and try again.</p>
+            <button class="primary-button" id="retryButton">Retry</button>
+          </div>
+          <div id="emptyState" class="empty-state" hidden>
+            <span class="empty-icon">⌕</span>
+            <h3>No matching members</h3>
+            <p>Try changing your search or filters.</p>
+          </div>
+        </section>
+      </section>
+
+      <section id="membersSection" class="content-section placeholder-section"><h2>Team Members</h2><p>Use the Overview directory to search, filter, sort and manage every team member.</p></section>
+      <section id="availabilitySection" class="content-section placeholder-section"><h2>Availability</h2><p>Live availability status is displayed in the Overview dashboard.</p></section>
+      <section id="settingsSection" class="content-section placeholder-section">
+        <h2>Settings</h2>
+        <div class="settings-row"><div><strong>Appearance</strong><p>Switch between light and dark interface themes.</p></div><button class="secondary-button" id="settingsThemeToggle">Toggle theme</button></div>
+      </section>
+    </main>
+  </div>
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
