@@ -64,6 +64,19 @@ py app.py
 
 Open `http://localhost:5000`.
 
+## Deployment
+
+GitHub Pages only serves static files and cannot run this Flask/SQLite application. It will show the repository README (or a 404) instead of the dashboard.
+
+Deploy as a Python web service on Render, Railway, or another platform that supports Flask:
+
+1. Create a new web service from this GitHub repository.
+2. Use `pip install -r requirements.txt` as the build command.
+3. Use `gunicorn app:app` as the start command.
+4. Ensure the service is configured to use Python and the repository root.
+
+The included `render.yaml` can create a Render web service. Render's filesystem is ephemeral unless persistent disk is configured, so availability changes may reset across deployments or restarts.
+
 ## Tests
 
 Run from the project folder:
