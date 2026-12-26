@@ -1,4 +1,29 @@
 const state = { members: [], statusFilter: "all", roleFilter: "all", sort: "default", search: "", pending: new Set() };
+const isStaticHost = window.location.hostname.endsWith("github.io") || window.location.protocol === "file:";
+const staticMembersKey = "teampulse-static-members";
+const defaultStaticMembers = [
+  { id: 1, name: "Aarav Sharma", role: "Project Manager", available: true },
+  { id: 2, name: "Maya Patel", role: "Frontend Developer", available: true },
+  { id: 3, name: "Liam Chen", role: "Backend Developer", available: false },
+  { id: 4, name: "Sophia Martinez", role: "Full Stack Developer", available: true },
+  { id: 5, name: "Noah Williams", role: "UI/UX Designer", available: false },
+  { id: 6, name: "Emma Thompson", role: "Software Tester", available: true },
+  { id: 7, name: "Oliver Brown", role: "Database Administrator", available: false },
+  { id: 8, name: "Zoe Wilson", role: "DevOps Engineer", available: true }
+];
+
+function getStaticMembers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(staticMembersKey));
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch (_) {}
+  localStorage.setItem(staticMembersKey, JSON.stringify(defaultStaticMembers));
+  return defaultStaticMembers.map(member => ({ ...member }));
+}
+
+function saveStaticMembers(members) {
+  localStorage.setItem(staticMembersKey, JSON.stringify(members));
+}
 
 const elements = {
   grid: document.getElementById("membersGrid"), loading: document.getElementById("loadingState"),
@@ -20,6 +45,13 @@ function toast(message, type = "success") {
 }
 
 async function fetchMembers({ quiet = false } = {}) {
+  if (isStaticHost) {
+    state.members = getStaticMembers();
+    renderAll();
+    elements.error.hidden = true;
+    elements.loading.hidden = true;
+    return true;
+  }
   try {
     const response = await fetch("/members", { cache: "no-store" });
     if (!response.ok) throw new Error(`Server returned ${response.status}`);
@@ -121,6 +153,16 @@ async function changeAvailability(memberId, requested) {
   const confirmed = member.available;
   state.pending.add(memberId);
   renderMembers();
+
+  if (isStaticHost) {
+    member.available = requested;
+    saveStaticMembers(state.members);
+    updateStats();
+    state.pending.delete(memberId);
+    renderAll();
+    toast(`${member.name} is now ${requested ? "available" : "unavailable"}.`);
+    return;
+  }
 
   try {
     const response = await fetch(`/members/${memberId}`, {
